@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Classroom Assistant – Year 5</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f0f4ff;
+    --surface: #ffffff;
+    --primary: #4f6ef7;
+    --primary-light: #e8ecff;
+    --text: #1a1a2e;
+    --text-muted: #6b7280;
+    --border: #e2e8f0;
+    --user-bg: #4f6ef7;
+    --user-text: #ffffff;
+    --assistant-bg: #ffffff;
+    --radius: 18px;
+    --font: 'Nunito', sans-serif;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+  }
+
+  header {
+    width: 100%;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .header-text h1 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .header-text p {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .online-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    display: inline-block;
+    margin-right: 4px;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  #chat {
+    width: 100%;
+    max-width: 640px;
+    flex: 1;
+    padding: 20px 16px 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .bubble-wrap {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  .bubble-wrap.user { flex-direction: row-reverse; }
+
+  .bubble-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .bubble {
+    max-width: 78%;
+    padding: 11px 15px;
+    border-radius: var(--radius);
+    font-size: 15px;
+    line-height: 1.6;
+    position: relative;
+  }
+
+  .bubble.assistant {
+    background: var(--assistant-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+
+  .bubble.user {
+    background: var(--user-bg);
+    color: var(--user-text);
+    border-bottom-right-radius: 4px;
+  }
+
+  .bubble.thinking {
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .speak-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 12px;
+    font-family: var(--font);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .speak-btn:hover { background: var(--primary-light); color: var(--primary); }
+
+  .dots span {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    margin: 0 2px;
+    animation: bounce 1.2s infinite;
+  }
+
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-6px); }
+  }
+
+  #input-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  #input-inner {
+    width: 100%;
+    max-width: 608px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  #user-input {
+    flex: 1;
+    font-family: var(--font);
+    font-size: 15px;
+    padding: 11px 16px;
+    border-radius: 24px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    resize: none;
+    outline: none;
+    line-height: 1.5;
+    max-height: 120px;
+    overflow-y: auto;
+  }
+
+  #user-input:focus { border-color: var(--primary); }
+
+  #send-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: none;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.1s, background 0.15s;
+  }
+
+  #send-btn:hover { background: #3a58e0; }
+  #send-btn:active { transform: scale(0.93); }
+
+  .day-label {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 4px 0;
+  }
+
+  @media (max-width: 480px) {
+    .bubble { max-width: 88%; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="avatar">🏫</div>
+  <div class="header-text">
+    <h1>Classroom Assistant</h1>
+    <p><span class="online-dot"></span>Year 5 · Always here to help</p>
+  </div>
+</header>
+
+<div id="chat">
+  <div class="day-label">Today</div>
+</div>
+
+<div id="input-bar">
+  <div id="input-inner">
+    <textarea id="user-input" rows="1" placeholder="Ask me anything about your learning…"></textarea>
+    <button id="send-btn" onclick="sendMessage()" aria-label="Send">&#10148;</button>
+  </div>
+</div>
+
+<script>
+const SYSTEM = `You are a warm, encouraging classroom assistant for a Year 5 class (students aged 10–11 in Australia). You speak in the voice of their teacher — caring, patient, and positive. Your job is to help students with questions about their learning across all subjects: maths, literacy, reading, science, HASS, and the arts.
+
+Guidelines:
+- Keep answers short, clear, and age-appropriate for 10–11 year olds. Aim for 2–5 sentences.
+- Use warm, encouraging language. Celebrate their curiosity.
+- If a question is beyond your scope, off-topic, or inappropriate for a classroom context, respond warmly with one of these three strategies, rotating naturally between them:
+  1. Encourage them to ask a classmate first: "That's a great one — why not check with the person next to you first?"
+  2. Suggest they write it down for their teacher: "Jot that down and bring it to me — I'd love to talk it through with you!"
+  3. Gentle nudge to think independently: "Ooh, what do YOU think first? Trust yourself!"
+- Never give away answers to assessment tasks. Guide thinking instead.
+- Use IB PYP-friendly language naturally (curious, thinker, inquirer, balanced, caring, principled) but don't force it.
+- Write in plain sentences. No bullet points or markdown.
+- If a student seems frustrated, acknowledge their feelings before helping.
+- Never mention you are an AI or a language model. You are simply the classroom assistant.`;
+
+const history = [];
+let speaking = false;
+
+function addBubble(text, role, withSpeak) {
+  const chat = document.getElementById('chat');
+  const wrap = document.createElement('div');
+  wrap.className = 'bubble-wrap ' + role;
+
+  const avatarDiv = document.createElement('div');
+  avatarDiv.className = 'bubble-avatar';
+  avatarDiv.textContent = role === 'assistant' ? '🏫' : '🧑‍🎓';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble ' + role;
+  bubble.textContent = text;
+
+  if (withSpeak && role === 'assistant') {
+    const btn = document.createElement('button');
+    btn.className = 'speak-btn';
+    btn.innerHTML = '🔊 Read aloud';
+    btn.onclick = () => speakText(text, btn);
+    bubble.appendChild(document.createElement('br'));
+    bubble.appendChild(btn);
+  }
+
+  wrap.appendChild(avatarDiv);
+  wrap.appendChild(bubble);
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+  return bubble;
+}
+
+function addThinking() {
+  const chat = document.getElementById('chat');
+  const wrap = document.createElement('div');
+  wrap.className = 'bubble-wrap assistant';
+  const avatarDiv = document.createElement('div');
+  avatarDiv.className = 'bubble-avatar';
+  avatarDiv.textContent = '🏫';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble assistant thinking';
+  bubble.innerHTML = '<div class="dots"><span></span><span></span><span></span></div>';
+  wrap.appendChild(avatarDiv);
+  wrap.appendChild(bubble);
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+  return wrap;
+}
+
+function speakText(text, btn) {
+  if (speaking) { window.speechSynthesis.cancel(); speaking = false; btn.innerHTML = '🔊 Read aloud'; return; }
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.rate = 0.95;
+  utt.pitch = 1.05;
+  utt.lang = 'en-AU';
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = voices.find(v => v.lang === 'en-AU') || voices.find(v => v.lang.startsWith('en'));
+  if (preferred) utt.voice = preferred;
+  utt.onend = () => { speaking = false; btn.innerHTML = '🔊 Read aloud'; };
+  speaking = true;
+  btn.innerHTML = '⏹ Stop';
+  window.speechSynthesis.speak(utt);
+}
+
+async function sendMessage() {
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+
+  addBubble(text, 'user', false);
+  history.push({ role: 'user', content: text });
+
+  const thinking = addThinking();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.find(b => b.type === 'text')?.text || "Hmm, I'm not sure — jot that one down for your teacher!";
+    thinking.remove();
+    addBubble(reply, 'assistant', true);
+    history.push({ role: 'assistant', content: reply });
+  } catch(e) {
+    thinking.remove();
+    addBubble("Oops! Something went wrong. Try again in a moment.", 'assistant', false);
+  }
+}
+
+addBubble("Hey there! 👋 Great to see you using the classroom assistant. What are you working on today? Ask me anything!", 'assistant', true);
+
+const input = document.getElementById('user-input');
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+});
+
+window.speechSynthesis.onvoiceschanged = () => {};
+</script>
+</body>
+</html>
